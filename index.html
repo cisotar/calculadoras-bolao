@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Bolão — Mega-Sena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between">
+
+  <!-- Cabeçalho -->
+  <header class="bg-emerald-700 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-emerald-700 font-extrabold text-lg shadow-sm">M</span>
+          <h1 class="text-2xl font-extrabold tracking-tight">Simulador de Bolão — Mega-Sena</h1>
+        </div>
+        <p class="text-emerald-100 text-sm mt-1">Cálculo automático com base nas regras e limites oficiais (Aposta simples: R$ 6,00)</p>
+      </div>
+      <span class="inline-block bg-emerald-800/80 border border-emerald-500/40 text-emerald-100 text-xs font-semibold px-3 py-1.5 rounded-full self-start sm:self-center">
+        Tabela Oficial Atualizada
+      </span>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-8 flex-grow">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Coluna Esquerda: Configurador, Resultados e Tabela -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Painel de Entradas -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-5 bg-emerald-600 rounded-full inline-block"></span>
+              Configure o Bolão
+            </h2>
+
+            <!-- Toggle Tarifa da Lotérica (35%) -->
+            <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3.5 py-2 rounded-xl transition-colors select-none">
+              <input type="checkbox" id="incluir-tarifa" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+              <span class="text-xs font-semibold text-slate-700">Simular com tarifa da lotérica (+35%)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Entrada 1: Quantidade de Dezenas -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+              <div>
+                <label for="dezenas" class="block text-sm font-semibold text-slate-700 mb-1">
+                  1. Dezenas por bilhete
+                </label>
+                <p class="text-xs text-slate-500 mb-3">Números marcados em cada jogo.</p>
+              </div>
+              <div>
+                <input
+                  type="number"
+                  id="dezenas"
+                  min="6"
+                  max="20"
+                  value="6"
+                  class="w-full text-2xl font-bold text-emerald-700 bg-white border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                />
+                <div class="mt-2 flex justify-between text-xs text-slate-500">
+                  <span>Mín: <strong>6</strong></span>
+                  <span>Máx: <strong>20</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Entrada 2: Quantidade de Jogos no Recibo -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+              <div>
+                <label for="jogos" class="block text-sm font-semibold text-slate-700 mb-1">
+                  2. Jogos no recibo
+                </label>
+                <p class="text-xs text-slate-500 mb-3" id="jogos-hint">De 3 a 10 jogos para 6 dezenas.</p>
+              </div>
+              <div>
+                <input
+                  type="number"
+                  id="jogos"
+                  min="3"
+                  max="10"
+                  value="3"
+                  class="w-full text-2xl font-bold text-emerald-700 bg-white border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                />
+                <div class="mt-2 flex justify-between text-xs text-slate-500">
+                  <span>Mín: <strong id="min-jogos-label">3 jogos</strong></span>
+                  <span>Máx: <strong id="max-jogos-label">10 jogos</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Entrada 3: Quantidade de Cotas -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+              <div>
+                <label for="cotas" class="block text-sm font-semibold text-slate-700 mb-1">
+                  3. Quantidade de cotas
+                </label>
+                <p class="text-xs text-slate-500 mb-3" id="cotas-hint">De 2 a 8 cotas para 6 dezenas.</p>
+              </div>
+              <div>
+                <input
+                  type="number"
+                  id="cotas"
+                  min="2"
+                  max="8"
+                  value="2"
+                  class="w-full text-2xl font-bold text-emerald-700 bg-white border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                />
+                <div class="mt-2 flex justify-between text-xs text-slate-500">
+                  <span>Mín: <strong id="min-cotas-label">2 cotas</strong></span>
+                  <span>Máx: <strong id="max-cotas-label">8 cotas</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerta de Validação / Ajuste Automático -->
+          <div id="feedback-box" class="mt-5 hidden rounded-xl p-4 text-sm border"></div>
+        </section>
+
+    <!-- Painel de Resultados -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2 h-5 bg-emerald-600 rounded-full inline-block"></span>
+          Resultado do Planejamento
+        </h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="badge-status" class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+            Configuração Válida
+          </span>
+          <span id="badge-regra" class="text-xs font-medium bg-slate-100 text-slate-600 px-3 py-1 rounded-full">
+            6 dezenas • 3 jogos • 2 cotas
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Quantidade de Jogos -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Jogos no Recibo</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="res-jogos" class="text-4xl font-extrabold text-slate-900">3</span>
+              <span id="res-jogos-texto" class="text-sm font-medium text-slate-600">jogos de 6 dezenas</span>
+            </div>
+          </div>
+          <p id="res-jogos-detalhe" class="text-xs text-slate-600 mt-3 pt-3 border-t border-emerald-200/70">
+            Equivale a 3 apostas simples no total.
+          </p>
+        </div>
+
+        <!-- Card 2: Valor Total do Bolão -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Valor Total do Bolão</span>
+            <div class="mt-2">
+              <span id="res-total" class="text-3xl sm:text-4xl font-extrabold text-slate-900">R$ 18,00</span>
+            </div>
+          </div>
+          <p id="res-total-detalhe" class="text-xs text-slate-600 mt-3 pt-3 border-t border-slate-200">
+            Limites do recibo: R$ 18,00 a R$ 60,00.
+          </p>
+        </div>
+
+        <!-- Card 3: Valor de Cada Cota -->
+        <div id="card-cota" class="bg-emerald-700 text-white rounded-xl p-5 shadow-sm flex flex-col justify-between transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span id="res-cota-titulo" class="text-xs font-bold uppercase tracking-wider text-emerald-200">Valor de Cada Cota</span>
+              <span id="res-cota-tag" class="text-[10px] font-bold uppercase bg-emerald-800/80 text-emerald-100 px-2 py-0.5 rounded">Sem tarifa</span>
+            </div>
+            <div class="mt-2">
+              <span id="res-cota" class="text-3xl sm:text-4xl font-extrabold">R$ 9,00</span>
+            </div>
+          </div>
+          <p id="res-cota-detalhe" class="text-xs text-emerald-100 mt-3 pt-3 border-t border-emerald-600">
+            Piso mínimo oficial: R$ 7,00 por cota.
+          </p>
+        </div>
+      </div>
+
+      <!-- Detalhamento Técnico e Taxa Lotérica -->
+      <div class="mt-6 bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs text-slate-600 space-y-2">
+        <div class="flex flex-wrap justify-between gap-2">
+          <span><strong>Custo por jogo marcado:</strong> <span id="detalhe-apostas">1 aposta simples</span> (<span id="detalhe-valor-jogo">R$ 6,00</span>/jogo).</span>
+          <span><strong>Mínimo de jogos p/ estas cotas:</strong> <span id="detalhe-min-jogos-cotas" class="font-bold text-slate-800">3 jogos</span>.</span>
+        </div>
+        <div id="box-tarifa-info" class="text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-3 py-2">
+          <strong>Comparativo de Tarifa (Lotérica vs. Online):</strong> Valor líquido da cota: <strong id="detalhe-cota-liquida">R$ 9,00</strong> • Com tarifa máxima de 35% na lotérica: <strong id="detalhe-cota-taxa">R$ 12,15</strong> por cota.
+        </div>
+      </div>
+
+      <!-- Botão Registrar Bolão -->
+      <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <p class="text-xs text-slate-500">
+          Adicione esta configuração ao planejamento para somar múltiplos bolões.
+        </p>
+        <button
+          type="button"
+          id="btn-registrar-bolao"
+          class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm px-5 py-3 rounded-xl shadow-sm transition-all cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+          </svg>
+          Registrar Bolão no Planejamento
+        </button>
+      </div>
+    </section>
+
+    <!-- Tabela de Referência Rápida (Colapsável) -->
+    <details class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <summary class="px-6 py-4 font-bold text-slate-800 cursor-pointer hover:bg-slate-50 flex items-center justify-between select-none">
+        <span>Consultar Tabela Oficial Completa (6 a 20 dezenas)</span>
+        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">Ver / Ocultar</span>
+      </summary>
+      <div class="overflow-x-auto border-t border-slate-200">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="py-3 px-4 font-bold">Dezenas</th>
+              <th class="py-3 px-4 font-bold">Apostas/Jogo</th>
+              <th class="py-3 px-4 font-bold">Cotas (Mín–Máx)</th>
+              <th class="py-3 px-4 font-bold">Máx. Jogos</th>
+              <th class="py-3 px-4 font-bold">Valor Mín. Cota</th>
+              <th class="py-3 px-4 font-bold">Valor Mín. Bolão</th>
+              <th class="py-3 px-4 font-bold">Valor Máx. Bolão</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </details>
+
+      </div>
+
+      <!-- Coluna Direita (Sidebar): Resumo dos Bolões Registrados -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-5 bg-emerald-600 rounded-full inline-block"></span>
+              <h2 class="text-base font-bold text-slate-800">Bolões Registrados</h2>
+              <span id="sidebar-contador" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <button
+              type="button"
+              id="btn-limpar-lista"
+              class="hidden text-xs font-semibold text-red-600 hover:text-red-800 hover:underline cursor-pointer"
+            >
+              Limpar tudo
+            </button>
+          </div>
+
+          <!-- Lista de Bolões -->
+          <div id="lista-boloes" class="my-4 space-y-3 max-h-[430px] overflow-y-auto pr-1">
+            <div id="lista-vazia" class="text-center py-8 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+              <p class="text-sm font-semibold text-slate-600">Nenhum bolão registrado ainda</p>
+              <p class="text-xs text-slate-400 mt-1">Configure as dezenas, jogos e cotas ao lado e clique em <strong>Registrar Bolão</strong>.</p>
+            </div>
+          </div>
+
+          <!-- Consolidado Total -->
+          <div id="resumo-consolidado" class="hidden pt-4 border-t border-slate-200 space-y-3">
+            <div class="bg-slate-900 text-white rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Investimento Total</span>
+                <span id="total-geral-tag" class="text-[10px] font-semibold bg-slate-800 text-emerald-300 px-2 py-0.5 rounded">Sem tarifa</span>
+              </div>
+              <div class="text-3xl font-extrabold text-emerald-400" id="total-geral-valor">R$ 0,00</div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-xs text-slate-300">
+                <div>
+                  <span class="block text-slate-400 text-[11px]">Total de Recibos</span>
+                  <strong id="total-geral-recibos" class="text-white">0 bolões</strong>
+                </div>
+                <div>
+                  <span class="block text-slate-400 text-[11px]">Total de Jogos</span>
+                  <strong id="total-geral-jogos" class="text-white">0 jogos (0 apostas)</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 flex items-center justify-between">
+              <span><strong>1 cota de cada bolão:</strong></span>
+              <span id="total-uma-cota-cada" class="text-sm font-extrabold text-emerald-800">R$ 0,00</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-6 px-4">
+    Simulador desenvolvido com base nas regras oficiais de Bolão da Mega-Sena (Aposta simples = R$ 6,00).
+  </footer>
+
+  <script>
+    const PRECO_APOSTA_SIMPLES = 6.00;
+
+    // Tabela oficial exata fornecida
+    const TABELA_BOLAO = {
+      6:  { apostas: 1,     minCotas: 2, maxCotas: 8,   minCota: 7.00,    minBolao: 18.00,     maxBolao: 60.00,     maxJogos: 10 },
+      7:  { apostas: 7,     minCotas: 2, maxCotas: 50,  minCota: 8.00,    minBolao: 42.00,     maxBolao: 420.00,    maxJogos: 10 },
+      8:  { apostas: 28,    minCotas: 2, maxCotas: 100, minCota: 8.00,    minBolao: 168.00,    maxBolao: 1680.00,   maxJogos: 10 },
+      9:  { apostas: 84,    minCotas: 2, maxCotas: 100, minCota: 8.00,    minBolao: 504.00,    maxBolao: 5040.00,   maxJogos: 10 },
+      10: { apostas: 210,   minCotas: 2, maxCotas: 100, minCota: 12.60,   minBolao: 1260.00,   maxBolao: 12600.00,  maxJogos: 10 },
+      11: { apostas: 462,   minCotas: 2, maxCotas: 100, minCota: 27.72,   minBolao: 2772.00,   maxBolao: 27720.00,  maxJogos: 10 },
+      12: { apostas: 924,   minCotas: 2, maxCotas: 100, minCota: 55.44,   minBolao: 5544.00,   maxBolao: 55440.00,  maxJogos: 10 },
+      13: { apostas: 1716,  minCotas: 2, maxCotas: 100, minCota: 102.96,  minBolao: 10296.00,  maxBolao: 102960.00, maxJogos: 10 },
+      14: { apostas: 3003,  minCotas: 2, maxCotas: 100, minCota: 180.18,  minBolao: 18018.00,  maxBolao: 180180.00, maxJogos: 10 },
+      15: { apostas: 5005,  minCotas: 2, maxCotas: 100, minCota: 300.30,  minBolao: 30030.00,  maxBolao: 210210.00, maxJogos: 7  },
+      16: { apostas: 8008,  minCotas: 2, maxCotas: 100, minCota: 480.48,  minBolao: 48048.00,  maxBolao: 192192.00, maxJogos: 4  },
+      17: { apostas: 12376, minCotas: 2, maxCotas: 100, minCota: 742.56,  minBolao: 74256.00,  maxBolao: 222768.00, maxJogos: 3  },
+      18: { apostas: 18564, minCotas: 2, maxCotas: 100, minCota: 1113.84, minBolao: 111384.00, maxBolao: 222768.00, maxJogos: 2  },
+      19: { apostas: 27132, minCotas: 2, maxCotas: 100, minCota: 1627.92, minBolao: 162792.00, maxBolao: 162792.00, maxJogos: 1  },
+      20: { apostas: 38760, minCotas: 2, maxCotas: 100, minCota: 2325.60, minBolao: 232560.00, maxBolao: 232560.00, maxJogos: 1  }
+    };
+
+    const formatBRL = (valor) => {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+
+    const formatInt = (valor) => {
+      return valor.toLocaleString('pt-BR');
+    };
+
+    const inputDezenas = document.getElementById('dezenas');
+    const inputJogos = document.getElementById('jogos');
+    const inputCotas = document.getElementById('cotas');
+    const checkboxTarifa = document.getElementById('incluir-tarifa');
+    const feedbackBox = document.getElementById('feedback-box');
+    const btnRegistrar = document.getElementById('btn-registrar-bolao');
+    const btnLimparLista = document.getElementById('btn-limpar-lista');
+
+    let boloesRegistrados = [];
+    let simulacaoAtual = null;
+
+    function obterNomeBolao(indice) {
+      let n = indice;
+      let letras = '';
+      while (n >= 0) {
+        letras = String.fromCharCode((n % 26) + 65) + letras;
+        n = Math.floor(n / 26) - 1;
+      }
+      return `Bolão ${letras}`;
+    }
+
+    function renderizarSidebar() {
+      const listaEl = document.getElementById('lista-boloes');
+      const resumoEl = document.getElementById('resumo-consolidado');
+      const contadorEl = document.getElementById('sidebar-contador');
+      const comTarifa = checkboxTarifa.checked;
+      const multiplicadorTarifa = comTarifa ? 1.35 : 1;
+
+      contadorEl.textContent = boloesRegistrados.length;
+
+      if (boloesRegistrados.length === 0) {
+        btnLimparLista.classList.add('hidden');
+        resumoEl.classList.add('hidden');
+        listaEl.innerHTML = `
+          <div id="lista-vazia" class="text-center py-8 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <p class="text-sm font-semibold text-slate-600">Nenhum bolão registrado ainda</p>
+            <p class="text-xs text-slate-400 mt-1">Configure as dezenas, jogos e cotas ao lado e clique em <strong>Registrar Bolão</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      btnLimparLista.classList.remove('hidden');
+      resumoEl.classList.remove('hidden');
+
+      let somaTotal = 0;
+      let somaJogos = 0;
+      let somaApostas = 0;
+      let somaUmaCotaCada = 0;
+
+      listaEl.innerHTML = boloesRegistrados.map((item, idx) => {
+        const nome = obterNomeBolao(idx);
+        const totalItem = item.valorTotalLiquido * multiplicadorTarifa;
+        const cotaItem = item.valorCotaLiquida * multiplicadorTarifa;
+
+        somaTotal += totalItem;
+        somaJogos += item.qtdJogos;
+        somaApostas += item.totalApostasSimples;
+        somaUmaCotaCada += cotaItem;
+
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 hover:border-emerald-300 transition-colors">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">${nome}</span>
+                  <span class="text-xs font-semibold text-slate-700">${item.dezenas} dezenas</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1.5">
+                  <strong>${item.qtdJogos} ${item.qtdJogos === 1 ? 'jogo' : 'jogos'}</strong> no recibo • <strong>${item.cotas} cotas</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="removerBolao(${item.id})"
+                title="Remover ${nome}"
+                class="text-slate-400 hover:text-red-600 p-1 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            <div class="mt-2.5 pt-2.5 border-t border-slate-200 flex items-center justify-between text-xs">
+              <div>
+                <span class="text-slate-400 block text-[11px]">Valor da Cota</span>
+                <strong class="text-emerald-700 font-bold text-sm">${formatBRL(cotaItem)}</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 block text-[11px]">Total do Bolão</span>
+                <strong class="text-slate-900 font-extrabold text-sm">${formatBRL(totalItem)}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('total-geral-tag').textContent = comTarifa ? 'Com tarifa +35%' : 'Sem tarifa';
+      document.getElementById('total-geral-valor').textContent = formatBRL(somaTotal);
+      document.getElementById('total-geral-recibos').textContent = `${boloesRegistrados.length} ${boloesRegistrados.length === 1 ? 'bolão' : 'bolões'}`;
+      document.getElementById('total-geral-jogos').textContent = `${somaJogos} ${somaJogos === 1 ? 'jogo' : 'jogos'} (${formatInt(somaApostas)} ap.)`;
+      document.getElementById('total-uma-cota-cada').textContent = formatBRL(somaUmaCotaCada);
+    }
+
+    function registrarBolaoAtual() {
+      if (!simulacaoAtual || simulacaoAtual.temErroCota) return;
+
+      boloesRegistrados.push({
+        id: Date.now() + Math.random(),
+        dezenas: simulacaoAtual.dezenas,
+        qtdJogos: simulacaoAtual.qtdJogos,
+        cotas: simulacaoAtual.cotas,
+        totalApostasSimples: simulacaoAtual.totalApostasSimples,
+        valorTotalLiquido: simulacaoAtual.valorTotalLiquido,
+        valorCotaLiquida: simulacaoAtual.valorCotaLiquida
+      });
+
+      renderizarSidebar();
+    }
+
+    window.removerBolao = function(id) {
+      boloesRegistrados = boloesRegistrados.filter(b => b.id !== id);
+      renderizarSidebar();
+    };
+
+    btnRegistrar.addEventListener('click', registrarBolaoAtual);
+    btnLimparLista.addEventListener('click', () => {
+      boloesRegistrados = [];
+      renderizarSidebar();
+    });
+
+    function preencherTabelaReferencia() {
+      const tbody = document.getElementById('tabela-corpo');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      Object.entries(TABELA_BOLAO).forEach(([dezenas, dados]) => {
+        const tr = document.createElement('tr');
+        tr.id = `row-dezena-${dezenas}`;
+        tr.className = 'hover:bg-slate-50 transition-colors';
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-bold text-emerald-700">${dezenas}</td>
+          <td class="py-2.5 px-4 text-slate-700">${formatInt(dados.apostas)}</td>
+          <td class="py-2.5 px-4 text-slate-700">${dados.minCotas} a ${dados.maxCotas}</td>
+          <td class="py-2.5 px-4 text-slate-700">${dados.maxJogos}</td>
+          <td class="py-2.5 px-4 text-slate-700">${formatBRL(dados.minCota)}</td>
+          <td class="py-2.5 px-4 text-slate-700">${formatBRL(dados.minBolao)}</td>
+          <td class="py-2.5 px-4 text-slate-700">${formatBRL(dados.maxBolao)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function calcularBolao(corrigirInputs = false, origem = '') {
+      let alertas = [];
+      let temErroCota = false;
+
+      // 1. Validar Dezenas (6 a 20)
+      let dezenas = parseInt(inputDezenas.value, 10);
+      if (isNaN(dezenas) || dezenas < 6) {
+        alertas.push({ tipo: 'info', texto: 'A quantidade mínima permitida é de <strong>6 dezenas</strong>.' });
+        dezenas = 6;
+        if (corrigirInputs) inputDezenas.value = 6;
+      } else if (dezenas > 20) {
+        alertas.push({ tipo: 'info', texto: 'A quantidade máxima permitida é de <strong>20 dezenas</strong>.' });
+        dezenas = 20;
+        if (corrigirInputs) inputDezenas.value = 20;
+      }
+
+      const regra = TABELA_BOLAO[dezenas];
+      const valorUnitarioJogo = regra.apostas * PRECO_APOSTA_SIMPLES;
+      const minJogosTabela = Math.max(1, Math.ceil((regra.minBolao - 0.0001) / valorUnitarioJogo));
+
+      // Atualiza limites visuais das cotas
+      inputCotas.min = regra.minCotas;
+      inputCotas.max = regra.maxCotas;
+      document.getElementById('cotas-hint').textContent = `De ${regra.minCotas} a ${regra.maxCotas} cotas para ${dezenas} dezenas.`;
+      document.getElementById('min-cotas-label').textContent = `${regra.minCotas} cotas`;
+      document.getElementById('max-cotas-label').textContent = `${regra.maxCotas} cotas`;
+
+      // 2. Validar Cotas dentro do limite da faixa
+      let cotas = parseInt(inputCotas.value, 10);
+      if (isNaN(cotas) || cotas < regra.minCotas) {
+        alertas.push({ tipo: 'info', texto: `O mínimo para ${dezenas} dezenas é de <strong>${regra.minCotas} cotas</strong>.` });
+        cotas = regra.minCotas;
+        if (corrigirInputs) inputCotas.value = regra.minCotas;
+      } else if (cotas > regra.maxCotas) {
+        alertas.push({ tipo: 'info', texto: `O máximo permitido para ${dezenas} dezenas é de <strong>${regra.maxCotas} cotas</strong>.` });
+        cotas = regra.maxCotas;
+        if (corrigirInputs) inputCotas.value = regra.maxCotas;
+      }
+
+      // Calcula o mínimo de jogos necessários para atender tanto o minBolao quanto (cotas * minCota)
+      const pisoFinanceiroParaCotas = Math.max(regra.minBolao, cotas * regra.minCota);
+      const minJogosExigidoParaCotas = Math.min(
+        regra.maxJogos,
+        Math.max(minJogosTabela, Math.ceil((pisoFinanceiroParaCotas - 0.0001) / valorUnitarioJogo))
+      );
+
+      // Atualiza limites visuais de jogos
+      inputJogos.min = minJogosTabela;
+      inputJogos.max = regra.maxJogos;
+      document.getElementById('jogos-hint').textContent = `De ${minJogosTabela} a ${regra.maxJogos} ${regra.maxJogos === 1 ? 'jogo' : 'jogos'} no recibo.`;
+      document.getElementById('min-jogos-label').textContent = `${minJogosTabela} ${minJogosTabela === 1 ? 'jogo' : 'jogos'}`;
+      document.getElementById('max-jogos-label').textContent = `${regra.maxJogos} ${regra.maxJogos === 1 ? 'jogo' : 'jogos'}`;
+
+      // 3. Validar Quantidade de Jogos escolhida pelo usuário
+      let qtdJogos = parseInt(inputJogos.value, 10);
+
+      // Se o usuário mudou dezenas ou cotas e os jogos atuais ficaram abaixo do mínimo exigido, ajusta automaticamente
+      if ((origem === 'dezenas' || origem === 'cotas') && (!isNaN(qtdJogos) && qtdJogos < minJogosExigidoParaCotas)) {
+        qtdJogos = minJogosExigidoParaCotas;
+        inputJogos.value = qtdJogos;
+        alertas.push({
+          tipo: 'info',
+          texto: `Ajustamos automaticamente para <strong>${qtdJogos} ${qtdJogos === 1 ? 'jogo' : 'jogos'}</strong> no recibo, que é o mínimo necessário para dividir em <strong>${cotas} cotas</strong> (piso de ${formatBRL(regra.minCota)}/cota).`
+        });
+      }
+
+      if (isNaN(qtdJogos) || qtdJogos < minJogosTabela) {
+        alertas.push({
+          tipo: 'info',
+          texto: `Para ${dezenas} dezenas, o recibo exige no mínimo <strong>${minJogosTabela} ${minJogosTabela === 1 ? 'jogo' : 'jogos'}</strong> (valor mínimo do bolão: ${formatBRL(regra.minBolao)}).`
+        });
+        qtdJogos = minJogosTabela;
+        if (corrigirInputs) inputJogos.value = minJogosTabela;
+      } else if (qtdJogos > regra.maxJogos) {
+        alertas.push({
+          tipo: 'info',
+          texto: `O limite oficial para ${dezenas} dezenas é de no máximo <strong>${regra.maxJogos} ${regra.maxJogos === 1 ? 'jogo' : 'jogos'}</strong> por recibo.`
+        });
+        qtdJogos = regra.maxJogos;
+        if (corrigirInputs) inputJogos.value = regra.maxJogos;
+      }
+
+      // 4. Cálculos finais
+      const valorTotalBolao = qtdJogos * valorUnitarioJogo;
+      const valorCotaLiquida = valorTotalBolao / cotas;
+      const comTarifa = checkboxTarifa.checked;
+      const valorCotaExibida = comTarifa ? valorCotaLiquida * 1.35 : valorCotaLiquida;
+
+      // Verifica se o usuário reduziu manualmente os jogos a ponto de a cota líquida ficar abaixo do piso oficial
+      if (valorCotaLiquida + 0.0001 < regra.minCota) {
+        temErroCota = true;
+        alertas.push({
+          tipo: 'erro',
+          texto: `<strong>Atenção:</strong> Com ${qtdJogos} ${qtdJogos === 1 ? 'jogo' : 'jogos'} (${formatBRL(valorTotalBolao)}) dividido por ${cotas} cotas, cada cota fica em <strong>${formatBRL(valorCotaLiquida)}</strong> — abaixo do piso mínimo oficial de <strong>${formatBRL(regra.minCota)}</strong>. Aumente para pelo menos <strong>${minJogosExigidoParaCotas} ${minJogosExigidoParaCotas === 1 ? 'jogo' : 'jogos'}</strong> ou reduza as cotas.`
+        });
+      }
+
+      // Renderizar caixa de feedback
+      if (alertas.length > 0) {
+        feedbackBox.innerHTML = alertas.map(a => `<p>• ${a.texto}</p>`).join('');
+        feedbackBox.className = temErroCota
+          ? 'mt-5 rounded-xl p-4 text-sm border bg-red-50 border-red-300 text-red-900 space-y-1'
+          : 'mt-5 rounded-xl p-4 text-sm border bg-blue-50 border-blue-200 text-blue-900 space-y-1';
+      } else {
+        feedbackBox.className = 'mt-5 hidden';
+      }
+
+      // 5. Atualizar Interface com os Resultados
+      const totalApostasSimples = regra.apostas * qtdJogos;
+
+      document.getElementById('res-jogos').textContent = qtdJogos;
+      document.getElementById('res-jogos-texto').textContent = `${qtdJogos === 1 ? 'jogo' : 'jogos'} de ${dezenas} dezenas`;
+      document.getElementById('res-jogos-detalhe').textContent = `Equivale a ${formatInt(totalApostasSimples)} ${totalApostasSimples === 1 ? 'aposta simples' : 'apostas simples'} no total.`;
+
+      document.getElementById('res-total').textContent = formatBRL(valorTotalBolao);
+      document.getElementById('res-total-detalhe').textContent = `Limites do recibo: ${formatBRL(regra.minBolao)} a ${formatBRL(regra.maxBolao)}.`;
+
+      const cardCota = document.getElementById('card-cota');
+      const badgeStatus = document.getElementById('badge-status');
+
+      if (temErroCota) {
+        cardCota.className = 'bg-red-700 text-white rounded-xl p-5 shadow-sm flex flex-col justify-between transition-colors';
+        document.getElementById('res-cota-titulo').className = 'text-xs font-bold uppercase tracking-wider text-red-200';
+        document.getElementById('res-cota-tag').className = 'text-[10px] font-bold uppercase bg-red-900/80 text-red-100 px-2 py-0.5 rounded';
+        document.getElementById('res-cota-detalhe').className = 'text-xs text-red-100 mt-3 pt-3 border-t border-red-600';
+        badgeStatus.className = 'text-xs font-semibold bg-red-100 text-red-800 px-3 py-1 rounded-full';
+        badgeStatus.textContent = 'Cota abaixo do mínimo';
+        btnRegistrar.disabled = true;
+      } else {
+        cardCota.className = 'bg-emerald-700 text-white rounded-xl p-5 shadow-sm flex flex-col justify-between transition-colors';
+        document.getElementById('res-cota-titulo').className = 'text-xs font-bold uppercase tracking-wider text-emerald-200';
+        document.getElementById('res-cota-tag').className = 'text-[10px] font-bold uppercase bg-emerald-800/80 text-emerald-100 px-2 py-0.5 rounded';
+        document.getElementById('res-cota-detalhe').className = 'text-xs text-emerald-100 mt-3 pt-3 border-t border-emerald-600';
+        badgeStatus.className = 'text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full';
+        badgeStatus.textContent = 'Configuração Válida';
+        btnRegistrar.disabled = false;
+      }
+
+      simulacaoAtual = {
+        dezenas,
+        qtdJogos,
+        cotas,
+        totalApostasSimples,
+        valorTotalLiquido: valorTotalBolao,
+        valorCotaLiquida,
+        temErroCota
+      };
+
+      document.getElementById('res-cota-tag').textContent = comTarifa ? 'Com tarifa +35%' : 'Sem tarifa';
+      document.getElementById('res-cota').textContent = formatBRL(valorCotaExibida);
+      document.getElementById('res-cota-detalhe').textContent = `Piso mínimo oficial: ${formatBRL(regra.minCota)} (valor líquido).`;
+
+      document.getElementById('badge-regra').textContent = `${dezenas} dezenas • ${qtdJogos} ${qtdJogos === 1 ? 'jogo' : 'jogos'} • ${cotas} cotas`;
+
+      // Detalhes técnicos inferiores
+      document.getElementById('detalhe-apostas').textContent = `${formatInt(regra.apostas)} ${regra.apostas === 1 ? 'aposta simples' : 'apostas simples'}`;
+      document.getElementById('detalhe-valor-jogo').textContent = formatBRL(valorUnitarioJogo);
+      document.getElementById('detalhe-min-jogos-cotas').textContent = `${minJogosExigidoParaCotas} ${minJogosExigidoParaCotas === 1 ? 'jogo' : 'jogos'}`;
+      document.getElementById('detalhe-cota-liquida').textContent = formatBRL(valorCotaLiquida);
+      document.getElementById('detalhe-cota-taxa').textContent = formatBRL(valorCotaLiquida * 1.35);
+
+      // Destacar linha correspondente na tabela de referência
+      document.querySelectorAll('#tabela-corpo tr').forEach(tr => {
+        tr.classList.remove('bg-emerald-50', 'font-semibold');
+      });
+      const linhaAtiva = document.getElementById(`row-dezena-${dezenas}`);
+      if (linhaAtiva) {
+        linhaAtiva.classList.add('bg-emerald-50', 'font-semibold');
+      }
+
+      renderizarSidebar();
+    }
+
+    // Eventos de atualização
+    inputDezenas.addEventListener('input', () => calcularBolao(false, 'dezenas'));
+    inputDezenas.addEventListener('change', () => calcularBolao(true, 'dezenas'));
+
+    inputJogos.addEventListener('input', () => calcularBolao(false, 'jogos'));
+    inputJogos.addEventListener('change', () => calcularBolao(true, 'jogos'));
+
+    inputCotas.addEventListener('input', () => calcularBolao(false, 'cotas'));
+    inputCotas.addEventListener('change', () => calcularBolao(true, 'cotas'));
+
+    checkboxTarifa.addEventListener('change', () => calcularBolao(false, 'tarifa'));
+
+    // Inicialização
+    preencherTabelaReferencia();
+    calcularBolao(true, 'init');
+  </script>
+</body>
+</html>
